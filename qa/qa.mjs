@@ -1,0 +1,32 @@
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+import path from 'node:path';
+const root=path.resolve(import.meta.dirname,'..');
+const edge='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+const hrefs=[...html.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
+const missing=[...new Set(hrefs.filter(h=>!ids.has(h)))];
+if(missing.length) throw new Error(`Missing local anchors: ${missing.join(', ')}`);
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
+for(const [i,s] of scripts.entries()) fs.writeFileSync(path.join(import.meta.dirname,`inline-${i}.js`),s);
+const browser=await chromium.launch({executablePath:edge,headless:true,args:['--allow-file-access-from-files']});
+const results=[];
+for(const spec of [{name:'mobile',width:390,height:844},{name:'desktop',width:1440,height:1000}]){
+  const page=await browser.newPage({viewport:{width:spec.width,height:spec.height},deviceScaleFactor:1});
+  const errors=[];
+  page.on('console',m=>{if(m.type()==='error')errors.push(`console: ${m.text()}`)});
+  page.on('pageerror',e=>errors.push(`pageerror: ${e.message}`));
+  await page.goto(`file:///${path.join(root,'index.html').replaceAll('\\','/')}`,{waitUntil:'load'});
+  await page.waitForTimeout(500);
+  await page.evaluate(()=>document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in')));
+  const metrics=await page.evaluate(()=>({scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,title:document.title,landmarks:{nav:!!document.querySelector('nav'),main:!!document.querySelector('main'),footer:!!document.querySelector('footer')},buttons:[...document.querySelectorAll('button')].map(b=>({text:b.textContent.trim(),label:b.getAttribute('aria-label')}))}));
+  await page.screenshot({path:path.join(import.meta.dirname,`${spec.name}.png`),fullPage:true});
+  results.push({...spec,...metrics,horizontalOverflow:metrics.scrollWidth>metrics.clientWidth,errors});
+  await page.close();
+}
+await browser.close();
+const report={generated:new Date().toISOString(),anchorCount:hrefs.length,missingAnchors:missing,results};
+fs.writeFileSync(path.join(import.meta.dirname,'results.json'),JSON.stringify(report,null,2));
+console.log(JSON.stringify(report,null,2));
+if(results.some(r=>r.horizontalOverflow||r.errors.length)) process.exitCode=1;

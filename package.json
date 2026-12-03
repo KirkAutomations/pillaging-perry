@@ -1,0 +1,16 @@
+{
+  "name": "pillaging-perry",
+  "version": "1.0.0",
+  "description": "Public-record accountability microsite",
+  "private": true,
+  "scripts": {
+    "qa": "node qa/qa.mjs && node --check qa/inline-0.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

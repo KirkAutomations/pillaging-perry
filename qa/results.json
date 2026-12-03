@@ -1,0 +1,65 @@
+{
+  "generated": "2026-12-03T19:27:36.368Z",
+  "anchorCount": 9,
+  "missingAnchors": [],
+  "results": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "title": "Pillaging Perry | Follow the Money",
+      "landmarks": {
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "buttons": [
+        {
+          "text": "",
+          "label": "Open navigation"
+        },
+        {
+          "text": "Share this record",
+          "label": null
+        },
+        {
+          "text": "Copy link",
+          "label": null
+        }
+      ],
+      "horizontalOverflow": false,
+      "errors": []
+    },
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "title": "Pillaging Perry | Follow the Money",
+      "landmarks": {
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "buttons": [
+        {
+          "text": "",
+          "label": "Open navigation"
+        },
+        {
+          "text": "Share this record",
+          "label": null
+        },
+        {
+          "text": "Copy link",
+          "label": null
+        }
+      ],
+      "horizontalOverflow": false,
+      "errors": []
+    }
+  ]
+}
